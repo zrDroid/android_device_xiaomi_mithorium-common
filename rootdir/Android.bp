@@ -28,6 +28,13 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
+    name: "init.schedtune.rc",
+    src: "etc/init.schedtune.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
     name: "init.uclamp.rc",
     src: "etc/init.uclamp.rc",
     sub_dir: "init",

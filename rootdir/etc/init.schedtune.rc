@@ -1,0 +1,2 @@
+on init
+    write /dev/stune/top-app/schedtune.colocate 1
