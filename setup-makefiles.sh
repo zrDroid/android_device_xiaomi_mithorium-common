@@ -45,6 +45,13 @@ if [ "${KERNEL_4_19}" == "true" ]; then
     DEVICE_COMMON="mithorium-common-4.19"
 fi
 
+# The 4.19 perf backend links against the QSSI display client.
+function vendor_imports() {
+    if [[ "$COMMON" -eq 1 && "$KERNEL_4_19" == "true" ]]; then
+        printf '\t\t"vendor/qcom/opensource/display",\n' >> "$1"
+    fi
+}
+
 if [ -z "$ONLY_TARGET" ]; then
     # Initialize the helper for common
     setup_vendor "${DEVICE_COMMON}" "${VENDOR}" "${ANDROID_ROOT}" true
