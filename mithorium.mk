@@ -463,9 +463,16 @@ MITHORIUM_PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint/system/powerhint.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/powerhint.xml \
-    $(LOCAL_PATH)/configs/powerhint/vendor/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml \
+    $(LOCAL_PATH)/configs/powerhint/vendor/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml
+
+ifeq ($(TARGET_KERNEL_VERSION),4.19)
+MITHORIUM_PRODUCT_PACKAGES += init.schedtune.rc
+PRODUCT_COPY_FILES += \
     system/core/libprocessgroup/profiles/cgroups_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
     system/core/libprocessgroup/profiles/task_profiles_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+else ifeq ($(TARGET_KERNEL_VERSION),4.9)
+MITHORIUM_PRODUCT_PACKAGES += init.uclamp.rc
+endif
 
 $(call soong_config_set_bool,qtipower,interaction_boost,true)
 
@@ -488,7 +495,6 @@ MITHORIUM_PRODUCT_PACKAGES += \
     init.qcom.usb.rc \
     init.recovery.qcom.rc \
     init.target.rc \
-    init.uclamp.rc \
     init.xiaomi.rc \
     ueventd.qcom.rc
 
