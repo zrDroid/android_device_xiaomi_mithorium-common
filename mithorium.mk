@@ -456,11 +456,6 @@ MITHORIUM_PRODUCT_PACKAGES += \
     vendor.qti.hardware.perf@2.2 \
     vendor.qti.hardware.perf@2.2.vendor
 
-# The 4.19 perfd prebuilt does not declare its PASR client dependency.
-ifeq ($(TARGET_KERNEL_VERSION),4.19)
-MITHORIUM_PRODUCT_PACKAGES += vendor.qti.memory.pasrmanager@1.1.mithorium
-endif
-
 # Power
 MITHORIUM_PRODUCT_PACKAGES += \
     android.hardware.power@1.2.vendor \

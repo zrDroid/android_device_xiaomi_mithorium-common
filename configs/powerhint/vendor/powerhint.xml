@@ -85,15 +85,6 @@
             Resources="0x41820000, 0xa, 0x40c68100, 0xfffffffa, 0x40c68110, 0xfffffffa, 0x40c68120, 0xfffffffa,
             0x40c68130, 0xfffffffa, 0x41440100, 0x5f, 0x4143c100, 0x3e6"/>
 
-        <!-- MSM8937 4.19 vertical and horizontal scrolling: sched_boost and
-             a 1300 MHz frequency floor for the performance cluster. -->
-        <Config
-            Id="0x00001080" Type="1" Enable="true" Target="msm8937" Kernel="4.19"
-            Resources="0x40C00000, 0x1, 0x40800000, 0x514" />
-        <Config
-            Id="0x00001080" Type="2" Enable="true" Target="msm8937" Kernel="4.19"
-            Resources="0x40C00000, 0x1, 0x40800000, 0x514" />
-
     </Powerhint>
 
 </HintConfigs>
