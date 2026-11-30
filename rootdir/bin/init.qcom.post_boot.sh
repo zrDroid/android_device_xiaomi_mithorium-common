@@ -180,8 +180,8 @@ function 8937_sched_dcvs_eas()
 
         echo 768000 > /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
 
-        #input boost params
-        echo 1094400 > /sys/devices/system/cpu/cpu_boost/input_boost_freq
+        # Kernel input boost caused freezes and reboots during scrolling on land.
+        echo 0 > /sys/devices/system/cpu/cpu_boost/input_boost_freq
         echo 40 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
 
         # sched_load_boost as -6 is equivalent to target load as 85. It is per cpu tunable.
