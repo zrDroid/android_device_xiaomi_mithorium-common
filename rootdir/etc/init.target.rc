@@ -101,7 +101,6 @@ service vendor.qseecomd /vendor/bin/qseecomd
    group root
 
 on boot
-    start rmt_storage
     # enable sched boost in order to schedule tasks on perf cluster
     write /proc/sys/kernel/sched_boost 1
 
