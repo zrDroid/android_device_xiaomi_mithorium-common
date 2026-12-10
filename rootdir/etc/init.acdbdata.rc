@@ -1,0 +1,5 @@
+service vendor.acdbdata-sh /vendor/bin/init.acdbdata.sh
+    class hal
+    user system
+    group system
+    oneshot

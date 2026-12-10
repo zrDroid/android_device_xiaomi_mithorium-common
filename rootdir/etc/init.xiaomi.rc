@@ -1,13 +1,7 @@
 import /vendor/etc/init/hw/init.xiaomi.device.rc
 import /vendor/etc/init/hw/init.xiaomi.series.rc
 
-# Acdbdata
-service vendor.acdbdata-sh /vendor/bin/init.acdbdata.sh
-    class hal
-    user system
-    group system
-    oneshot
-
+# Restart the audio HAL when the product has selected its calibration files.
 on property:persist.vendor.audio.calfile0=*
     exec /bin/sleep 1s
     restart vendor.audio-hal
