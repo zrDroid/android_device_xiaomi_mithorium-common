@@ -1,7 +1,6 @@
 import /vendor/etc/init/hw/init.xiaomi.device.rc
 import /vendor/etc/init/hw/init.xiaomi.series.rc
 
-# Restart the audio HAL when the product has selected its calibration files.
 on property:persist.vendor.audio.calfile0=*
     exec /bin/sleep 1s
     restart vendor.audio-hal
