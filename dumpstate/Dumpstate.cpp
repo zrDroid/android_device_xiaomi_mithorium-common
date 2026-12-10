@@ -142,12 +142,6 @@ ndk::ScopedAStatus Dumpstate::dumpstateBoardImpl(const int fd, const bool full) 
     sleep(1);
     SetProperty("ctl.start", "vendor.camera.provider");
     sleep(1);
-    // land uses vendor.fps_hal.wt8937; its FPC HAL stays running during capture.
-    if (::android::base::GetProperty("ro.product.vendor.device", "") != "land") {
-        SetProperty("ctl.stop", "vendor.fps_hal");
-        SetProperty("ctl.start", "vendor.fps_hal");
-        usleep(500000);
-    }
 
     // Open device specific library
     void* libdumpstate_device = dlopen(DEVICE_HANDLER_LIB_NAME, RTLD_LAZY);
