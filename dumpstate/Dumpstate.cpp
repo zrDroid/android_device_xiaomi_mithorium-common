@@ -135,9 +135,6 @@ ndk::ScopedAStatus Dumpstate::dumpstateBoardImpl(const int fd, const bool full) 
     DumpFileToFd(fd, "Interrupts", "/proc/interrupts");
     DumpFileToFd(fd, "Mount info", "/proc/self/mountinfo");
 
-    SetProperty("ctl.stop", "vendor.fps_hal");
-    SetProperty("ctl.start", "vendor.fps_hal");
-    usleep(500000);
 
     // Open device specific library
     void* libdumpstate_device = dlopen(DEVICE_HANDLER_LIB_NAME, RTLD_LAZY);
