@@ -135,13 +135,6 @@ ndk::ScopedAStatus Dumpstate::dumpstateBoardImpl(const int fd, const bool full) 
     DumpFileToFd(fd, "Interrupts", "/proc/interrupts");
     DumpFileToFd(fd, "Mount info", "/proc/self/mountinfo");
 
-    // Restart services (To make their early logs appear again on logcat)
-    SetProperty("ctl.stop", "vendor.camera.provider");
-    SetProperty("ctl.stop", "vendor.qcamerasvr");
-    SetProperty("ctl.start", "vendor.qcamerasvr");
-    sleep(1);
-    SetProperty("ctl.start", "vendor.camera.provider");
-    sleep(1);
 
     // Open device specific library
     void* libdumpstate_device = dlopen(DEVICE_HANDLER_LIB_NAME, RTLD_LAZY);
