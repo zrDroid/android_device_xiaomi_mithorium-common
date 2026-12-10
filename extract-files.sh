@@ -86,6 +86,10 @@ function blob_fixup() {
                 "${PATCHELF}" --add-needed "libshim_imscamera.so" "${2}"
             done
             ;;
+        vendor/etc/init/netmgrd.rc)
+            # land's 4.19 kernel already provides the base RMNET data path.
+            sed -i -E '/^    (#Load rmnet_core driver|exec u:r:vendor_modprobe:s0 -- \/vendor\/bin\/modprobe -a -d \/vendor\/lib\/modules(\/5\.4-gki)? rmnet_(ctl|core))$/d' "${2}"
+            ;;
         vendor/etc/seccomp_policy/atfwd@2.0.policy)
             grep -q 'gettid: ' "${2}" || echo 'gettid: 1' >> "${2}"
             ;;
