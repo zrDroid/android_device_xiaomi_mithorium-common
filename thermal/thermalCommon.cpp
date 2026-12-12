@@ -46,8 +46,9 @@
 #define TZ_DIR_FMT		"thermal_zone%d"
 #define TEMPERATURE_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/temp"
 #define POLICY_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/policy"
-#define TRIP_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/trip_point_1_temp"
-#define HYST_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/trip_point_1_hyst"
+/* The land user_space zones have one passive notification trip. */
+#define TRIP_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/trip_point_0_temp"
+#define HYST_FILE_FORMAT	"/sys/class/thermal/thermal_zone%d/trip_point_0_hyst"
 #define USER_SPACE_POLICY	"user_space"
 #define TZ_TYPE			"type"
 #define CDEV_DIR_NAME		"cooling_device"
@@ -468,7 +469,8 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 	std::string buf;
 	int ret = 0, idx;
 	ThrottlingSeverity severity = ThrottlingSeverity::NONE;
-	int next_trip, curr_trip, hyst_temp = 0;
+	int next_trip = 0, curr_trip, hyst_temp = 0;
+	bool has_next_trip = false;
 
 	LOG(DEBUG) << "Entering " <<__func__;
 	if (!sensor.positiveThresh) {
@@ -490,7 +492,6 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 		return;
 	}
 
-	next_trip = UNKNOWN_TEMPERATURE;
 	for (idx = 0;idx <= (int)ThrottlingSeverity::SHUTDOWN; idx++) {
 		if (isnan(sensor.thresh.hotThrottlingThresholds[idx])
 			|| idx <= (int)sensor.t.throttlingStatus)
@@ -498,10 +499,11 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 
 		next_trip = sensor.thresh.hotThrottlingThresholds[idx] *
 				sensor.mulFactor;
+		has_next_trip = true;
 		break;
 	}
 
-	if (!isnan(next_trip)) {
+	if (has_next_trip) {
 		LOG(DEBUG) << "Sensor: " << sensor.t.name << " high trip:"
 			<< next_trip << std::endl;
 		snprintf(file_name, sizeof(file_name), TRIP_FILE_FORMAT,
@@ -512,7 +514,7 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor)
 		curr_trip = sensor.thresh.hotThrottlingThresholds[
 				(int)sensor.t.throttlingStatus]
 					* sensor.mulFactor;
-		if (!isnan(next_trip))
+		if (has_next_trip)
 			hyst_temp = (next_trip - curr_trip) + DEFAULT_HYSTERESIS;
 		else
 			hyst_temp = DEFAULT_HYSTERESIS;
