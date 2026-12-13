@@ -103,6 +103,51 @@ def binding(blob, call, frame_off, stack_off, retry, refuse):
         assert seen==[refuse if terminal else retry]
 
 
+def cache(blob, reply, startup_caller, expected_mask, expected_wfc):
+    # Execute the linked native cache function, including lock/unlock calls
+    # and actual mask/validity stores. Fake only external calls and GOT data.
+    call=0x136e5e8
+    entry=0x136e7f4
+    bias,stk,resp,m=emu(blob,call,None,None)
+    cache_ptr=0x60005000
+    flag=stk+0x100
+    m.mem_write(bias+entry,blob[entry:0x136ee4c])
+    for off in (0x1d0c388,0x1d0c390):
+        m.mem_write(bias+off,struct.pack("<Q",flag))
+    m.mem_write(bias+0x1d11bb0,struct.pack("<Q",cache_ptr))
+    m.mem_write(cache_ptr+0xa4,b"\x01")
+    m.mem_write(cache_ptr+0xa8,struct.pack("<Q",0xfedcba9876543210))
+    m.mem_write(resp,reply)
+    m.reg_write(R.UC_ARM64_REG_X0,resp)
+    stop=bias+(call+4 if startup_caller else call+8)
+    m.reg_write(R.UC_ARM64_REG_LR,stop)
+    seen=[]
+    def hook(uc,pc,*_):
+        addr=pc-bias
+        if pc==stop:
+            uc.emu_stop()
+        elif addr in (0x1c76c80,0x1c76cb0,0x1c76ef0,0x1c76f00,0x1c76f10):
+            seen.append(addr)
+            if addr in (0x1c76ef0,0x1c76f00):
+                # Leave the input enum in w0 as a placeholder for its
+                # conversion result. Cache writes themselves run natively.
+                pass
+            uc.reg_write(R.UC_ARM64_REG_PC,uc.reg_read(R.UC_ARM64_REG_LR))
+    m.hook_add(UC_HOOK_CODE,hook)
+    m.emu_start(bias+entry,stop,count=500)
+    assert m.reg_read(R.UC_ARM64_REG_PC)==stop
+    assert m.reg_read(R.UC_ARM64_REG_SP)==stk
+    assert seen[0]==0x1c76c80 and seen.count(0x1c76cb0)==1
+    assert seen.index(0x1c76cb0) < seen.index(0x1c76f10) if 0x1c76f10 in seen else True
+    assert (m.mem_read(cache_ptr+0xa4,1)[0],
+            struct.unpack("<Q",m.mem_read(cache_ptr+0xa8,8))[0])==expected_mask
+    if expected_wfc:
+        assert m.mem_read(cache_ptr+0x8c,1)[0]==1
+        assert m.mem_read(cache_ptr+0x94,1)[0]==1
+        assert struct.unpack("<I",m.mem_read(cache_ptr+0x98,4))[0]==2
+        assert seen==[0x1c76c80,0x1c76ef0,0x1c76f00,0x1c76cb0,0x1c76f10]
+
+
 def main():
     before,idl=map(lambda f:Path(f).read_bytes(),sys.argv[1:3])
     wire(idl)
@@ -129,14 +174,23 @@ def main():
         for pref,modern in [(1,2),(2,3),(3,1),(4,None),(99,None)]:
             v=response(188,wfc_v=1,legacy_wfc=status,pref_v=1,pref=pref)
             out=bytearray(112)
+            out[0x17]=0xa5
             out[0x20:0x22]=bytes((1,2-status))
             if modern is not None:
                 out[0x22]=1
                 struct.pack_into("<I",out,0x24,modern)
             assert get(blob,(0,bad),(0,v))==([0x90,0x54],0,bytes(out))
+    _,_,fallback=get(blob,(0,bad),(0,response(188,wfc_v=1,legacy_wfc=1,pref_v=1,pref=1)))
+    cache(blob,fallback,True,(1,0xfedcba9876543210),True)
+    modern=bytearray(112)
+    modern[0x16]=1
+    struct.pack_into("<Q",modern,0x18,0x1234567887654321)
+    cache(blob,bytes(modern),True,(1,0x1234567887654321),False)
+    cache(blob,bytes(112),True,(0,0),False)
+    cache(blob,fallback,False,(0,0),True)
     binding(blob,0x10bb5c0,-0x18,0x50,0x10bb5c4,0x10bb5b4)
     binding(blob,0x10bbb98,-0x20,0x48,0x10bbb9c,0x10bbb88)
-    print("PASS: real patched AArch64 callsites, legacy decode/projection, fallback and native BIND refusal")
+    print("PASS: real patched AArch64 callsites, legacy decode/projection, fallback, native cache mask preservation and BIND refusal")
 
 
 if __name__=="__main__":

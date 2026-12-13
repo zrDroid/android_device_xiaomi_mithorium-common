@@ -58,6 +58,8 @@ zero_modern:
     mov w8, #1
     strb w8, [x19, #0x20]        // modern wifi_calling_enabled_valid
     strb w9, [x19, #0x21]
+    mov w10, #0xa5
+    strb w10, [x19, #0x17]       // private C padding, not a modem field
     ldrb w9, [x3, #0x22]         // legacy wifi_call_preference_valid
     cmp w9, #1
     b.ne unchanged
@@ -113,3 +115,19 @@ imss_retry:
     b 0x10bbb9c
 imss_refused:
     b 0x10bbb88                  // existing false/unbound path
+
+
+.org 0x200
+cache_mask_gate:
+    ldur x8, [x29, #-8]          // displaced instruction: response pointer
+    ldrb w9, [x8, #0x17]         // zeroed by native GET before QMI decode
+    cmp w9, #0xa5
+    b.ne native_mask_store
+    ldr x9, [x29, #8]           // original caller return address
+    adrp x10, #0x136e000
+    add x10, x10, #0x5ec
+    cmp x9, x10
+    b.ne native_mask_store
+    b 0x136eb88                  // skip only the two service-mask stores
+native_mask_store:
+    b 0x136eb6c

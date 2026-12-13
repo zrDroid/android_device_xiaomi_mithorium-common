@@ -69,6 +69,19 @@ References:
 [legacy/modern wire fields](https://github.com/David112x/android-vendor-qcom-proprietary-msm8937/blob/6566fa7/ims-ship/qmi/ip_multimedia_subsystem_settings_v01.c),
 [registration test mode](https://github.com/David112x/android-vendor-qcom-proprietary-msm8937/blob/6566fa7/ims-ship/qmi/ip_multimedia_subsystem_settings_v01.h#L1316-L1324).
 
+## Preserve the existing service mask
+
+The shared cache handler at 0x136eb68–0x136eb84 writes both the validity
+byte (cache +0xa4) and the mask (cache +0xa8), even if the modem response
+has no valid mask. Projecting WFC fields alone would clear both. A marker
+in padding byte +0x17, absent from the pinned 0x90 IDL and zeroed by the
+native caller before decoding, marks only a validated legacy projection.
+The mask gate additionally verifies the saved return address of the
+startup cache call (0x136e5ec). Only when both match does it jump over
+the two stores, under the existing lock. Native 0x90 replies, including
+an absent mask, and all other callers retain native behavior. WFC
+conversion, unlocking and notifications continue on the original path.
+
 ## Offline reproduction
 
 Use the existing #44 generator to produce the combined input, then:
@@ -78,18 +91,18 @@ python3 test-startup.py combined.so libqmiservices.so
 ```
 
 Output SHA-256:
-`7c157c3d2c0dae652a0b3b0cdb75ba2f67dba13bf6e73e4e51b86776884f1658`.
-No vendor binary is committed, no new installer, and no default build wiring.
+`59a89f5a32d41568ba228ad13d2a635c1762b85bd1a8a0cccaeef2ae9297f778`.
+No vendor binary is committed, no default build wiring; the ADB helper is explicitly opt-in.
 The generator needs Python standard library only; regenerating the checked-in
 machine code needs Keystone and offline execution tests need Unicorn.
-Only three original branch instructions and the already-present #44 RX
+Only four original instruction sites and the already-present #44 RX
 segment's size are changed; the extension stays inside the same RX page.
 Prior #44 registration and status gate bytes are unchanged.
 
 Tests pin both IDL response descriptors, verify untouched regions, exercise
 the exact relocated AArch64 callsites, retain valid modern behavior and
-failure paths, disallow false success for absent settings, preserve unknown
-mode semantics, and exercise both real BIND terminal and retry destinations.
+failure paths, disallow false success for absent settings, preserve the existing mask and validity on a legacy projection (and
+update both normally on a genuine 0x90 response), preserve unknown mode semantics, and exercise both real BIND terminal and retry destinations.
 The #44 suite also passed against its unchanged inputs. No device build or
 test. Before treating this as the VoLTE solution, the ordinary integrated
 test must show modem DCM activation, completed WWAN IMS registration and a
