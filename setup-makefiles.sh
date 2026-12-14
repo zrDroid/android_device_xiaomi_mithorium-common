@@ -79,6 +79,14 @@ if [ -z "$ONLY_TARGET" ]; then
 
     # Finish
     write_footers
+
+    # Restore the land-only, hash-pinned V053 providers if the vendor support
+    # is present. Older vendor revisions keep their normal generated file.
+    LAND_IMS_VENDOR="${ANDROID_ROOT}/vendor/${VENDOR}/mithorium-common-4.19"
+    if [ "${KERNEL_4_19}" == "true" ] &&
+            [ -f "${LAND_IMS_VENDOR}/land-ims/regenerate-bp.py" ]; then
+        python3 "${LAND_IMS_VENDOR}/land-ims/regenerate-bp.py" "${LAND_IMS_VENDOR}/Android.bp"
+    fi
 fi
 
 if [ -z "$ONLY_COMMON" ]; then
