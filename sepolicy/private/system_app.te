@@ -1,0 +1,4 @@
+# The platform-signed legacy Qualcomm UCE shim publishes ServiceManager's
+# exact "uce" endpoint after connecting to IUceService over hwbinder.
+# uce_service is platform-private; keep this rule on the system_ext side.
+allow system_app uce_service:service_manager add;
