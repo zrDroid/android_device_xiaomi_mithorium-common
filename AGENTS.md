@@ -17,3 +17,7 @@ Stability → Correctness → Performance → Features. KISS.
 Investigate root causes, use evidence, distinguish confirmed findings from hypotheses, and verify changes proportionately. Do not mask errors with log filters, dummy files, blanket SELinux allowances or speculative patches. Do not change working components without a meaningful reason.
 
 These rules apply to work on land across the device, common, vendor and kernel repositories. Read them before planning, reviewing or delegating land work. Explicit owner instructions take precedence. Build, flash and merge only when authorized.
+
+## Binding Git and upstream rules
+
+The [canonical cross-repository zrDroid Git and upstream rules](https://github.com/zrDroid/android_vendor_crdroid/blob/17.0/AGENTS.md) apply here in addition to this project's rules. Read the canonical document before working on any zrDroid repository, including related vendor, kernel, hardware, platform and build forks. Its scope is Git provenance and integration policy, not new authorization to change devices or branches. Do not import third-party commits via API reconstruction; use native `git cherry-pick -x` preserving authors, author dates and messages. Prefer upstream rebase and Rebase and Merge; keep independently authored changes separate. Explicitly coordinate history rewrites and use only `--force-with-lease`. If authenticated native Git access is unavailable, provide the owner the exact commands instead. No already merged history may be rewritten without express approval.
